@@ -13,6 +13,11 @@ app.get("/api/health", (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
+const authRoutes = require("./routes/auth");
+const productRoutes = require("./routes/products");
+
+app.use("/api/auth", authRoutes);
+app.use("/api/products", productRoutes);
 
 connectDB().then(() => {
   app.listen(PORT, () => {
