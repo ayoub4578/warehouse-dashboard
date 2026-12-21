@@ -14,4 +14,6 @@ const stockMovementSchema = new mongoose.Schema(
 
 stockMovementSchema.index({ product: 1, date: -1 });
 
+
+
 module.exports = mongoose.model("StockMovement", stockMovementSchema);

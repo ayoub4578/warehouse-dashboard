@@ -1,8 +1,32 @@
 const express = require("express");
 const Product = require("../models/Product");
 const { auth, requireAdmin } = require("../middleware/auth");
+const { getStockOverview, analyzeProduct } = require("../services/stock");
 
 const router = express.Router();
+
+// Products with stock analysis (must stay above the "/:id" routes)
+router.get("/overview", auth, async (req, res) => {
+  const [products, overview] = await Promise.all([
+    Product.find().sort({ name: 1 }),
+    getStockOverview(30),
+  ]);
+
+  const items = products.map((p) => ({
+    ...p.toObject(),
+    ...analyzeProduct(p, overview.get(String(p._id))),
+  }));
+
+  const summary = {
+    totalProducts: items.length,
+    totalUnits: items.reduce((s, i) => s + i.stock, 0),
+    totalValue: items.reduce((s, i) => s + i.stockValue, 0),
+    toReorder: items.filter((i) => i.status === "ORDER_NOW" || i.status === "OUT_OF_STOCK").length,
+    slowMovers: items.filter((i) => i.status === "SLOW_MOVER").length,
+  };
+
+  res.json({ summary, items });
+});
 
 // List products (any logged-in user), with optional search
 router.get("/", auth, async (req, res) => {
