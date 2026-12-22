@@ -83,3 +83,42 @@ button {
 .stat span { color: var(--muted); font-size: 14px; }
 .stat strong { font-size: 1.8rem; }
 .stat.warn strong { color: var(--warn); }
+
+.table-card { margin-top: 20px; }
+
+.table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.table-header h2 { margin: 0; }
+.table-wrap { overflow-x: auto; }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+
+th, td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid #e2e8f0;
+  white-space: nowrap;
+}
+
+th { color: var(--muted); font-weight: 600; }
+.muted { color: var(--muted); text-align: center; }
+
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.badge-OK { background: #dcfce7; color: #15803d; }
+.badge-ORDER_NOW { background: #ffedd5; color: #c2410c; }
+.badge-OUT_OF_STOCK { background: #fee2e2; color: #b91c1c; }
+.badge-SLOW_MOVER { background: #dbeafe; color: #1d4ed8; }

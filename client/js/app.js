@@ -5,9 +5,61 @@ const userEmail = document.getElementById("user-email");
 const loginForm = document.getElementById("login-form");
 const loginError = document.getElementById("login-error");
 const dashboardError = document.getElementById("dashboard-error");
+const productsBody = document.getElementById("products-body");
+const emptyProducts = document.getElementById("empty-products");
 
 function money(n) {
   return "$" + Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 0 });
+}
+
+const STATUS_LABELS = {
+  OK: "OK",
+  ORDER_NOW: "Order now",
+  OUT_OF_STOCK: "Out of stock",
+  SLOW_MOVER: "Slow mover",
+};
+
+function renderProducts(state) {
+  const term = state.search.trim().toLowerCase();
+  const visible = state.items.filter(
+    (item) =>
+      item.name.toLowerCase().includes(term) ||
+      item.sku.toLowerCase().includes(term)
+  );
+
+  productsBody.innerHTML = "";
+  emptyProducts.hidden = visible.length > 0;
+
+  visible.forEach((item) => {
+    const row = document.createElement("tr");
+    const cells = [
+      item.sku,
+      `${item.name}${item.color ? " (" + item.color + (item.size ? " / " + item.size : "") + ")" : ""}`,
+      item.stock,
+      item.soldLast30Days,
+      item.daysLeft === null ? "-" : item.daysLeft,
+    ];
+
+    cells.forEach((value) => {
+      const td = document.createElement("td");
+      td.textContent = value;
+      row.appendChild(td);
+    });
+
+    const statusTd = document.createElement("td");
+    const badge = document.createElement("span");
+    badge.className = `badge badge-${item.status}`;
+    badge.textContent = STATUS_LABELS[item.status] || item.status;
+    badge.title = item.message;
+    statusTd.appendChild(badge);
+    row.appendChild(statusTd);
+
+    const orderTd = document.createElement("td");
+    orderTd.textContent = item.suggestedOrder > 0 ? `Order ${item.suggestedOrder}` : "-";
+    row.appendChild(orderTd);
+
+    productsBody.appendChild(row);
+  });
 }
 
 // One render function: the page is always drawn from the state
@@ -26,6 +78,8 @@ function render(state) {
   document.getElementById("stat-value").textContent = money(s && s.totalValue);
   document.getElementById("stat-reorder").textContent = s ? s.toReorder : 0;
   document.getElementById("stat-slow").textContent = s ? s.slowMovers : 0;
+
+   renderProducts(state);
 }
 
 async function loadDashboard() {
@@ -63,6 +117,10 @@ loginForm.addEventListener("submit", async (event) => {
 });
 
 document.getElementById("logout-btn").addEventListener("click", logout);
+
+document.getElementById("search").addEventListener("input", (event) => {
+  store.setState({ search: event.target.value });
+});
 
 store.subscribe(render);
 render(store.getState());

@@ -5,6 +5,7 @@ const store = (() => {
     summary: null,
     items: [],
     error: "",
+    search: "",
   };
 
   const listeners = [];
