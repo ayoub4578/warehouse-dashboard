@@ -43,3 +43,7 @@ async function createMovement(movement) {
 async function createProduct(product) {
   return request("/products", { method: "POST", body: JSON.stringify(product) });
 }
+
+async function fetchMovements() {
+  return request("/movements");
+}

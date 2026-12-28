@@ -4,6 +4,7 @@ const store = (() => {
     email: localStorage.getItem("email"),
     summary: null,
     items: [],
+    movements: [],
     error: "",
     search: "",
      role: localStorage.getItem("role"),

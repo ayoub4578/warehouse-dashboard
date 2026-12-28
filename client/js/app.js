@@ -62,7 +62,6 @@ function renderProducts(state) {
   });
 }
 
-
 function fillProductSelect(state) {
   const select = document.getElementById("mv-product");
   const current = select.value;
@@ -75,6 +74,44 @@ function fillProductSelect(state) {
   });
   if (current) select.value = current;
 }
+
+function renderMovements(state) {
+  const body = document.getElementById("movements-body");
+  const empty = document.getElementById("empty-movements");
+
+  body.innerHTML = "";
+  empty.hidden = state.movements.length > 0;
+
+  state.movements.slice(0, 15).forEach((m) => {
+    const row = document.createElement("tr");
+
+    const values = [
+      new Date(m.date).toLocaleString(),
+      m.product ? `${m.product.sku} - ${m.product.name}` : "(deleted product)",
+    ];
+    values.forEach((value) => {
+      const td = document.createElement("td");
+      td.textContent = value;
+      row.appendChild(td);
+    });
+
+    const typeTd = document.createElement("td");
+    typeTd.textContent = m.type;
+    typeTd.className = `type-${m.type}`;
+    row.appendChild(typeTd);
+
+    const qtyTd = document.createElement("td");
+    qtyTd.textContent = m.quantity;
+    row.appendChild(qtyTd);
+
+    const noteTd = document.createElement("td");
+    noteTd.textContent = m.note || "-";
+    row.appendChild(noteTd);
+
+    body.appendChild(row);
+  });
+}
+
 // One render function: the page is always drawn from the state
 function render(state) {
   const loggedIn = Boolean(state.token);
@@ -91,14 +128,23 @@ function render(state) {
   document.getElementById("stat-value").textContent = money(s && s.totalValue);
   document.getElementById("stat-reorder").textContent = s ? s.toReorder : 0;
   document.getElementById("stat-slow").textContent = s ? s.slowMovers : 0;
- document.getElementById("product-card").hidden = state.role !== "admin";
-   renderProducts(state);
+
+  document.getElementById("product-card").hidden = state.role !== "admin";
+
+  fillProductSelect(state);
+  renderMovements(state);
+  renderProducts(state);
 }
 
 async function loadDashboard() {
   try {
-    const data = await fetchOverview();
-    store.setState({ summary: data.summary, items: data.items, error: "" });
+    const [data, movements] = await Promise.all([fetchOverview(), fetchMovements()]);
+    store.setState({
+      summary: data.summary,
+      items: data.items,
+      movements,
+      error: "",
+    });
   } catch (err) {
     store.setState({ error: err.message });
   }
@@ -108,7 +154,15 @@ function logout() {
   localStorage.removeItem("token");
   localStorage.removeItem("email");
   localStorage.removeItem("role");
-  store.setState({ token: null, email: null, role: null, summary: null, items: [], error: "" });
+  store.setState({
+    token: null,
+    email: null,
+    role: null,
+    summary: null,
+    items: [],
+    movements: [],
+    error: "",
+  });
 }
 
 loginForm.addEventListener("submit", async (event) => {
@@ -136,7 +190,6 @@ document.getElementById("logout-btn").addEventListener("click", logout);
 document.getElementById("search").addEventListener("input", (event) => {
   store.setState({ search: event.target.value });
 });
-
 
 document.getElementById("movement-form").addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -186,7 +239,6 @@ document.getElementById("product-form").addEventListener("submit", async (event)
     msg.textContent = err.message;
   }
 });
-
 
 store.subscribe(render);
 render(store.getState());

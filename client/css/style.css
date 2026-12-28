@@ -141,3 +141,6 @@ select {
 }
 
 .success { color: #15803d; }
+.type-IN { color: #15803d; font-weight: 600; }
+.type-OUT { color: #b91c1c; font-weight: 600; }
+.type-ADJUST { color: #1d4ed8; font-weight: 600; }
