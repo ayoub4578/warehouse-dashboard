@@ -122,3 +122,22 @@ th { color: var(--muted); font-weight: 600; }
 .badge-ORDER_NOW { background: #ffedd5; color: #c2410c; }
 .badge-OUT_OF_STOCK { background: #fee2e2; color: #b91c1c; }
 .badge-SLOW_MOVER { background: #dbeafe; color: #1d4ed8; }
+
+.forms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.forms h2 { margin-top: 0; }
+
+select {
+  padding: 11px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 15px;
+  background: white;
+}
+
+.success { color: #15803d; }

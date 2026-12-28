@@ -35,3 +35,11 @@ async function loginRequest(email, password) {
 async function fetchOverview() {
   return request("/products/overview");
 }
+
+async function createMovement(movement) {
+  return request("/movements", { method: "POST", body: JSON.stringify(movement) });
+}
+
+async function createProduct(product) {
+  return request("/products", { method: "POST", body: JSON.stringify(product) });
+}

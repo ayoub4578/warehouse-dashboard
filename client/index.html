@@ -35,6 +35,39 @@
         <div class="card stat"><span>Slow movers</span><strong id="stat-slow">0</strong></div>
       </div>
       <p id="dashboard-error" class="error"></p>
+      <div class="forms">
+  <div class="card">
+    <h2>Record movement</h2>
+    <form id="movement-form">
+      <select id="mv-product" required></select>
+      <select id="mv-type" required>
+        <option value="IN">IN (received)</option>
+        <option value="OUT">OUT (sold / shipped)</option>
+        <option value="ADJUST">ADJUST (correction, can be negative)</option>
+      </select>
+      <input type="number" id="mv-quantity" placeholder="Quantity" required />
+      <input type="text" id="mv-note" placeholder="Note (optional)" />
+      <button type="submit">Save movement</button>
+    </form>
+    <p id="movement-msg" class="error"></p>
+  </div>
+
+  <div class="card" id="product-card" hidden>
+    <h2>Add product (admin)</h2>
+    <form id="product-form">
+      <input type="text" id="pr-sku" placeholder="SKU (e.g. HAT-002)" required />
+      <input type="text" id="pr-name" placeholder="Name" required />
+      <input type="text" id="pr-color" placeholder="Color" />
+      <input type="text" id="pr-size" placeholder="Size" />
+      <input type="number" id="pr-cost" placeholder="Cost" step="0.01" min="0" required />
+      <input type="number" id="pr-price" placeholder="Price" step="0.01" min="0" required />
+      <input type="number" id="pr-lead" placeholder="Supplier lead time (days)" min="0" value="7" />
+      <input type="number" id="pr-min" placeholder="Minimum stock" min="0" value="10" />
+      <button type="submit">Add product</button>
+    </form>
+    <p id="product-msg" class="error"></p>
+  </div>
+</div>
       <div class="card table-card">
   <div class="table-header">
     <h2>Products</h2>

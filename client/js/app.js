@@ -62,6 +62,19 @@ function renderProducts(state) {
   });
 }
 
+
+function fillProductSelect(state) {
+  const select = document.getElementById("mv-product");
+  const current = select.value;
+  select.innerHTML = "";
+  state.items.forEach((item) => {
+    const option = document.createElement("option");
+    option.value = item._id;
+    option.textContent = `${item.sku} - ${item.name}`;
+    select.appendChild(option);
+  });
+  if (current) select.value = current;
+}
 // One render function: the page is always drawn from the state
 function render(state) {
   const loggedIn = Boolean(state.token);
@@ -78,7 +91,7 @@ function render(state) {
   document.getElementById("stat-value").textContent = money(s && s.totalValue);
   document.getElementById("stat-reorder").textContent = s ? s.toReorder : 0;
   document.getElementById("stat-slow").textContent = s ? s.slowMovers : 0;
-
+ document.getElementById("product-card").hidden = state.role !== "admin";
    renderProducts(state);
 }
 
@@ -94,7 +107,8 @@ async function loadDashboard() {
 function logout() {
   localStorage.removeItem("token");
   localStorage.removeItem("email");
-  store.setState({ token: null, email: null, summary: null, items: [], error: "" });
+  localStorage.removeItem("role");
+  store.setState({ token: null, email: null, role: null, summary: null, items: [], error: "" });
 }
 
 loginForm.addEventListener("submit", async (event) => {
@@ -108,8 +122,9 @@ loginForm.addEventListener("submit", async (event) => {
     );
     localStorage.setItem("token", data.token);
     localStorage.setItem("email", data.email);
+    localStorage.setItem("role", data.role);
     loginForm.reset();
-    store.setState({ token: data.token, email: data.email });
+    store.setState({ token: data.token, email: data.email, role: data.role });
     loadDashboard();
   } catch (err) {
     loginError.textContent = err.message;
@@ -121,6 +136,57 @@ document.getElementById("logout-btn").addEventListener("click", logout);
 document.getElementById("search").addEventListener("input", (event) => {
   store.setState({ search: event.target.value });
 });
+
+
+document.getElementById("movement-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const msg = document.getElementById("movement-msg");
+  msg.className = "error";
+  msg.textContent = "";
+
+  try {
+    await createMovement({
+      product: document.getElementById("mv-product").value,
+      type: document.getElementById("mv-type").value,
+      quantity: Number(document.getElementById("mv-quantity").value),
+      note: document.getElementById("mv-note").value,
+    });
+    document.getElementById("mv-quantity").value = "";
+    document.getElementById("mv-note").value = "";
+    msg.className = "success";
+    msg.textContent = "Movement saved";
+    loadDashboard();
+  } catch (err) {
+    msg.textContent = err.message;
+  }
+});
+
+document.getElementById("product-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const msg = document.getElementById("product-msg");
+  msg.className = "error";
+  msg.textContent = "";
+
+  try {
+    await createProduct({
+      sku: document.getElementById("pr-sku").value,
+      name: document.getElementById("pr-name").value,
+      color: document.getElementById("pr-color").value,
+      size: document.getElementById("pr-size").value,
+      cost: Number(document.getElementById("pr-cost").value),
+      price: Number(document.getElementById("pr-price").value),
+      leadTimeDays: Number(document.getElementById("pr-lead").value),
+      minStock: Number(document.getElementById("pr-min").value),
+    });
+    event.target.reset();
+    msg.className = "success";
+    msg.textContent = "Product added";
+    loadDashboard();
+  } catch (err) {
+    msg.textContent = err.message;
+  }
+});
+
 
 store.subscribe(render);
 render(store.getState());

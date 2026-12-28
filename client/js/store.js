@@ -6,7 +6,11 @@ const store = (() => {
     items: [],
     error: "",
     search: "",
+     role: localStorage.getItem("role"),
+
   };
+
+    
 
   const listeners = [];
 
